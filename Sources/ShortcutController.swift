@@ -133,13 +133,17 @@ final class ShortcutController: NSObject, NSMenuDelegate {
     let steps: String
     if #available(macOS 27.3, *) {
       steps = """
-        Open Privacy & Security → System & App Protection Override. Click + and add ShowNotes Keys.
+        Open Privacy & Security → System & App Protection Override. Add ShowNotes Keys with + or open its details.
 
-        Select Choose Apps, then ShowNotes. Start with Ask First. If you only see an option to control your entire Mac, cancel.
+        Click Choose Apps and select only ShowNotes. We recommend Always next to ShowNotes. For temporary access, use Ask First.
+
+        Leave control of your entire Mac off.
         """
     } else {
       steps = """
-        Open Privacy & Security → Accessibility. Click + and add ShowNotes Keys. This permission allows control of other apps on your Mac.
+        Open Privacy & Security → Accessibility. Turn on ShowNotes Keys. If it’s missing, click + and add it.
+
+        This version of macOS can’t limit access to ShowNotes alone. Continue only if you’re comfortable allowing control of other apps.
         """
     }
     alert.informativeText = """
@@ -147,7 +151,7 @@ final class ShortcutController: NSObject, NSMenuDelegate {
 
       \(steps)
 
-      Add this copy:
+      Running copy
       \(path)
       """
     alert.addButton(withTitle: "Open System Settings")

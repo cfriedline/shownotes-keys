@@ -29,10 +29,24 @@ You need macOS 13 Ventura or later on Apple silicon or Intel, [Apple’s Command
    ```
 
 3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. Look for **⇆** in the menu bar. A warning symbol means a shortcut or permission needs attention.
-4. Choose **⇆ → Allow Access to ShowNotes… → Open System Settings** if the warning appears. The setup dialog shows the exact path of the running helper. Use **Show in Finder** to distinguish it from older copies.
-5. In **Privacy & Security → System & App Protection Override** on macOS 27.3 or later, click **+** and select that copy of **ShowNotes Keys**. Choose **Choose Apps → ShowNotes → Ask First**. If another pane opens, navigate to System & App Protection Override manually. On older systems with only **Accessibility**, the permission can apply to all apps.
 
-You can add the helper manually even if macOS never displays a prompt. Reopen the menu to refresh its status. Test a shortcut in Present mode and approve access to ShowNotes if prompted. Screen & System Audio Recording is unnecessary.
+### Allow control of ShowNotes
+
+If the menu shows **⇆ → Allow Access to ShowNotes…**, select it and click **Open System Settings**. The dialog shows the path of the running helper. Use **Show in Finder** if you have multiple copies. You can also open **System Settings → Privacy & Security** manually if no prompt appears.
+
+**macOS 27.3 and later — use Always for ShowNotes only**
+
+1. Open **System & App Protection Override**. Click **+** and add the running copy of **ShowNotes Keys**. If it’s already listed, open its details.
+2. For a new entry, click **Choose Apps** and select **ShowNotes** only. Leave control of your entire Mac off.
+3. In the menu next to **ShowNotes**, select **Always** to avoid renewing permission before a talk. For temporary access, keep **Ask First** and choose **Allow Until Tomorrow** when prompted.
+
+If the helper already has control of your entire Mac, [remove that grant and add it again with only ShowNotes selected](https://support.apple.com/en-us/149699).
+
+**macOS 13 through 27.2 — broader Accessibility permission**
+
+Open [**Accessibility**](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) and turn on **ShowNotes Keys**. If it’s missing, click **+**, select the installed helper, and click **Open**. These versions can’t restrict Accessibility access to ShowNotes alone. Enable it only if you’re comfortable granting the helper permission to control other apps.
+
+On either setup, reopen the ⇆ menu to refresh its status and test a shortcut in Present mode. Screen & System Audio Recording is unnecessary.
 
 The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the outdated permission entry for ShowNotes Keys and add the installed copy again.
 
@@ -63,12 +77,12 @@ After replacing the app, check the menu and toggle the setting off and on if nee
 ## Troubleshooting
 
 - **Shortcut already in use?** Quit any other copy of the helper and check for conflicts in other apps and macOS Keyboard Shortcuts.
-- **The icon appears but nothing moves?** Check the installed copy’s [permission to control ShowNotes](#build-and-install). Make sure ShowNotes is running, visible, and presenting a card. Hidden apps and minimized windows are skipped.
+- **The icon appears but nothing moves?** Check the installed copy’s [permission to control ShowNotes](#allow-control-of-shownotes). Make sure ShowNotes is running, visible, and presenting a card. Hidden apps and minimized windows are skipped.
 - **Stopped working after an update?** Detection relies on a window titled `ShowNotes` and English accessibility labels such as `Card 1 title` or `Card 1 notes`. A different language or a change to the ShowNotes interface may prevent a match.
 
 ## Privacy
 
-On macOS 27.3 and later, the helper requests control of ShowNotes specifically. If you previously authorized control of your entire Mac, the helper cannot narrow that permission itself. [Apple explains how to remove the old grant and choose specific apps](https://support.apple.com/en-us/149699). On either shortcut, the helper checks ShowNotes window titles, minimized state, and accessibility elements for a card. If it finds one, it sends an arrow key directly to the ShowNotes process. It doesn’t record keystrokes, save notes, or make network requests. See [the event handler](Sources/main.swift) and [card detection](Sources/CardDetection.swift).
+On macOS 27.3 and later, the helper requests control of ShowNotes specifically. On either shortcut, the helper checks ShowNotes window titles, minimized state, and accessibility elements for a card. If it finds one, it sends an arrow key directly to the ShowNotes process. It doesn’t record keystrokes, save notes, or make network requests. See [the event handler](Sources/main.swift) and [card detection](Sources/CardDetection.swift).
 
 ## Contributing
 
