@@ -107,8 +107,53 @@ final class ShortcutController: NSObject, NSMenuDelegate {
   }
 
   @objc private func requestAccess() {
-    _ = hasShowNotesAccess(prompt: true)
-    refreshAccess()
+    // Finish tracking the menu before presenting our own UI. macOS can ignore
+    // a prompt request and its immediate return value is only the current state.
+    DispatchQueue.main.async {
+      NSApp.activate(ignoringOtherApps: true)
+      let alert = Self.accessInstructions(for: Bundle.main.bundlePath)
+      switch alert.runModal() {
+      case .alertFirstButtonReturn:
+        let settings = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+        if !NSWorkspace.shared.open(settings) {
+          NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/System Settings.app"))
+        }
+      case .alertThirdButtonReturn:
+        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+      default:
+        break
+      }
+      self.refreshAccess()
+    }
+  }
+
+  static func accessInstructions(for path: String) -> NSAlert {
+    let alert = NSAlert()
+    alert.messageText = "Set up access to ShowNotes"
+    let steps: String
+    if #available(macOS 27.3, *) {
+      steps = """
+        Open Privacy & Security → System & App Protection Override. Click + and add ShowNotes Keys.
+
+        Select Choose Apps, then ShowNotes. Start with Ask First. If you only see an option to control your entire Mac, cancel.
+        """
+    } else {
+      steps = """
+        Open Privacy & Security → Accessibility. Click + and add ShowNotes Keys. This permission allows control of other apps on your Mac.
+        """
+    }
+    alert.informativeText = """
+      ShowNotes Keys needs permission to find the presentation card and send arrow keys.
+
+      \(steps)
+
+      Add this copy:
+      \(path)
+      """
+    alert.addButton(withTitle: "Open System Settings")
+    alert.addButton(withTitle: "Cancel")
+    alert.addButton(withTitle: "Show in Finder")
+    return alert
   }
 
   func menuNeedsUpdate(_ menu: NSMenu) {

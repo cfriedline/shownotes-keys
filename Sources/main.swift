@@ -52,6 +52,8 @@ func sendArrow(_ code: Int) {
   let result = AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value)
   if result == .apiDisabled {
     controller.showAccessWarning()
+    // Ask First grants can require a fresh request when the user presses a shortcut.
+    if #available(macOS 27.3, *) { _ = hasShowNotesAccess(prompt: true) }
     return
   }
   guard let windows = value as? [AXUIElement],

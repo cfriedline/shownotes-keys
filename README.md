@@ -29,7 +29,10 @@ You need macOS 13 Ventura or later on Apple silicon or Intel, [Apple’s Command
    ```
 
 3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. Look for **⇆** in the menu bar. A warning symbol means a shortcut or permission needs attention.
-4. If the menu shows **Allow Access to ShowNotes…**, choose it to request control of ShowNotes. On macOS 27.3 and later, check **System Settings → Privacy & Security → System & App Protection Override**. If you see **Accessibility** with a **+** button instead, use that pane. Select the installed helper at `~/Applications/ShowNotes Keys.app`. When macOS offers a choice of apps, select only **ShowNotes**. Older systems may only offer Mac-wide access. Screen & System Audio Recording is unnecessary. Reopen the menu to refresh the warning, or quit and relaunch the helper.
+4. Choose **⇆ → Allow Access to ShowNotes… → Open System Settings** if the warning appears. The setup dialog shows the exact path of the running helper. Use **Show in Finder** to distinguish it from older copies.
+5. In **Privacy & Security → System & App Protection Override** on macOS 27.3 or later, click **+** and select that copy of **ShowNotes Keys**. Choose **Choose Apps → ShowNotes → Ask First**. If another pane opens, navigate to System & App Protection Override manually. On older systems with only **Accessibility**, the permission can apply to all apps.
+
+You can add the helper manually even if macOS never displays a prompt. Reopen the menu to refresh its status. Test a shortcut in Present mode and approve access to ShowNotes if prompted. Screen & System Audio Recording is unnecessary.
 
 The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the outdated permission entry for ShowNotes Keys and add the installed copy again.
 
