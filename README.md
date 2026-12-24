@@ -6,7 +6,7 @@ Move through your ShowNotes speaker cards while your browser or slide deck keeps
 
 **[Download the latest ShowNotes Keys release](https://github.com/cfriedline/shownotes-keys/releases/latest)**
 
-You’ll need macOS 15 Sequoia or later (Apple silicon or Intel) and a separate copy of [ShowNotes 2.0.x](https://shownotes.app/). The installer requires no developer tools.
+You’ll need macOS 15 Sequoia or later (Apple silicon or Intel) and a separate copy of [ShowNotes 2.0.x](https://shownotes.app/). You can install and run the downloaded app without `uv` or developer tools.
 
 1. On the GitHub release page linked above, expand **Assets** and download the file ending in `.dmg`. The installers are attached to the release, separate from the repository’s `Assets/` folder and source code archives.
    - If you prefer the `.dmg.zip` download, double-click it to unpack the same DMG with its Finder icon.
@@ -88,7 +88,7 @@ On macOS 27.3 and later, the helper requests control of ShowNotes specifically. 
 
 ## Build from source
 
-This optional installation method requires [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode. The helper has no third-party dependencies.
+This optional installation method requires [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode. You can build, install, and test the app without `uv`.
 
 1. If you don’t have the developer tools, run `xcode-select --install` and finish the installer.
 2. Download or clone this repository. If you already have a copy in `~/Applications`, quit it and move it aside. In Terminal, change to the repository root and run
@@ -100,9 +100,11 @@ This optional installation method requires [Apple’s Command Line Tools](https:
 
 3. Follow the [permission instructions](#allow-control-of-shownotes) for the copy in your personal Applications folder.
 
-### Optional packaging
+### Optional DMG packaging
 
-To create a universal disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build reads [VERSION](VERSION) and writes the versioned DMG and ZIP to `.build/`.
+**[uv](https://docs.astral.sh/uv/) is only required to package the DMG.** If you’re creating an installer for distribution, install `uv` and run `make dmg`.
+
+The packaging script uses `uv` to run [Scripts/layout.py](Scripts/layout.py), which positions the icons and sets the Finder background. The build reads [VERSION](VERSION) and writes the versioned DMG and ZIP to `.build/`.
 
 ## Contributing
 
@@ -121,7 +123,7 @@ For bug reports, include your macOS and ShowNotes versions, language, and steps 
 ## Publishing a release manually
 
 1. Start from a clean checkout of the commit you want to release. Confirm that [VERSION](VERSION) contains the intended version and that the commit is on GitHub.
-2. With `uv` installed, run `make test dmg`. This builds the universal app and checks the DMG and its ZIP. Quit any running copy and run `make smoke`.
+2. Install [`uv` for DMG packaging](#optional-dmg-packaging), then run `make test dmg`. This builds the universal app and checks the DMG and its ZIP. Quit any running copy and run `make smoke`.
 3. In GitHub Releases, draft a new release. Create a tag matching the version (for example, `v0.0.1`) at the tested commit. Attach the matching `.dmg` and `.dmg.zip` from `.build/`.
 4. Review the notes and files, then publish the release. Mention that the app is ad hoc signed and unnotarized.
 
