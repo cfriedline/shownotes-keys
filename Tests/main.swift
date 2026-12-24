@@ -1,3 +1,4 @@
+import ServiceManagement
 import Carbon
 import Foundation
 
@@ -63,3 +64,24 @@ let encoded = try JSONEncoder().encode(keys.active)
 let decoded = try JSONDecoder().decode([Shortcut].self, from: encoded)
 assert(decoded == keys.active)
 print("Shortcut tests passed")
+
+if #available(macOS 13.0, *) {
+  var status = SMAppService.Status.notRegistered
+  var settingsOpened = 0
+  var approvalNeeded = false
+  let login = LoginItem(
+    status: { status },
+    register: { status = approvalNeeded ? .requiresApproval : .enabled },
+    unregister: { status = .notRegistered },
+    openSettings: { settingsOpened += 1 })
+  try login.toggle()
+  assert(status == .enabled)
+  try login.toggle()
+  assert(status == .notRegistered && settingsOpened == 0)
+  approvalNeeded = true
+  try login.toggle()
+  assert(status == .requiresApproval && settingsOpened == 1)
+  try login.toggle()
+  assert(settingsOpened == 2)
+  print("Login item tests passed")
+}

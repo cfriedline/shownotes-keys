@@ -41,7 +41,11 @@ macOS doesn't report every shortcut used by individual apps, custom keyboard han
 
 In ShowNotes, select your deck and click **Present**. Leave the card open, then click your slides or browser. Use the shortcuts above to move between cards. The helper reserves both shortcuts globally until you choose **⇆ → Quit ShowNotes Keys**, even when ShowNotes is closed.
 
-To start automatically, add the installed helper under **System Settings → General → Login Items & Extensions → Open at Login**. To uninstall, quit it, remove any login and Accessibility entries, and move the app to the Trash.
+## Launch at login
+
+On macOS 13 or later, open your installed copy and choose **⇆ → Launch at Login** to start the helper when you sign in. A checkmark means it’s enabled. Choose it again to turn it off. If approval is required, the menu item opens Login Items in System Settings. Quitting the app leaves this preference unchanged.
+
+After replacing the app, check the menu and toggle the setting off and on if needed. To uninstall, quit it, remove any login and Accessibility entries, and move the app to the Trash.
 
 ## Troubleshooting
 

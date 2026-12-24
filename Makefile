@@ -17,7 +17,7 @@ build: .build/AppIcon.icns
 
 test:
 	mkdir -p .build
-	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Tests/main.swift -o .build/CardDetectionTests
+	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
 
 INSTALL_DIR ?= $(HOME)/Applications

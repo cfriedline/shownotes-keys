@@ -34,7 +34,7 @@ private final class ShortcutRow {
   }
 }
 
-final class ShortcutController: NSObject {
+final class ShortcutController: NSObject, NSMenuDelegate {
   private let bar = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   private let names = ["Next card", "Previous card"]
   private let preference = "cardShortcuts"
@@ -58,6 +58,7 @@ final class ShortcutController: NSObject {
     bar.button?.title = hotKeys.active.isEmpty ? "⇆ ⚠" : "⇆"
     bar.button?.toolTip = "ShowNotes Keys"
     let menu = NSMenu()
+    menu.delegate = self
     menu.addItem(withTitle: "ShowNotes Keys", action: nil, keyEquivalent: "")
     if hotKeys.active.isEmpty {
       menu.addItem(withTitle: "Shortcuts inactive", action: nil, keyEquivalent: "")
@@ -68,10 +69,40 @@ final class ShortcutController: NSObject {
     menu.addItem(.separator())
     menu.addItem(withTitle: "Keyboard Shortcuts…", action: #selector(configure), keyEquivalent: "")
       .target = self
+    if #available(macOS 13.0, *) {
+      menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
+        .target = self
+    }
+    menu.addItem(.separator())
     menu.addItem(
       withTitle: "Quit ShowNotes Keys", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "")
     bar.menu = menu
+  }
+
+  func menuNeedsUpdate(_ menu: NSMenu) {
+    guard #available(macOS 13.0, *),
+      let item = menu.items.first(where: { $0.action == #selector(toggleLogin) })
+    else { return }
+    let status = LoginItem().status()
+    item.state = status == .enabled ? .on : .off
+    item.title = status == .requiresApproval ? "Launch at Login (Approval Required)…" : "Launch at Login"
+  }
+
+  @available(macOS 13.0, *)
+  @objc private func toggleLogin() {
+    do {
+      try LoginItem().toggle()
+    } catch {
+      let alert = NSAlert()
+      alert.messageText = "Couldn’t change Launch at Login"
+      alert.informativeText = error.localizedDescription
+        + "\n\nOpen the installed copy of ShowNotes Keys and check Login Items in System Settings."
+      alert.addButton(withTitle: "OK")
+      alert.addButton(withTitle: "Open Login Items")
+      NSApp.activate(ignoringOtherApps: true)
+      if alert.runModal() == .alertSecondButtonReturn { LoginItem().openSettings() }
+    }
   }
 
   @objc private func configure() { edit(message: nil) }
