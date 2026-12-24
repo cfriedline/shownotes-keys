@@ -28,10 +28,10 @@ You need macOS 13 Ventura or later on Apple silicon or Intel, [Apple’s Command
    open "$HOME/Applications/ShowNotes Keys.app"
    ```
 
-3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. **⇆** in the menu bar means both shortcuts registered.
-4. In **System Settings → Privacy & Security → Accessibility**, add **ShowNotes Keys** with the **+** button and enable it. Quit the helper from **⇆** and reopen it.
+3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. Look for **⇆** in the menu bar. A warning symbol means a shortcut or permission needs attention.
+4. If the menu shows **Allow Access to ShowNotes…**, choose it to request control of ShowNotes. On macOS 27.3 and later, check **System Settings → Privacy & Security → System & App Protection Override**. If you see **Accessibility** with a **+** button instead, use that pane. Select the installed helper at `~/Applications/ShowNotes Keys.app`. When macOS offers a choice of apps, select only **ShowNotes**. Older systems may only offer Mac-wide access. Screen & System Audio Recording is unnecessary. Reopen the menu to refresh the warning, or quit and relaunch the helper.
 
-The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the old Accessibility entry and add the new one.
+The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the outdated permission entry for ShowNotes Keys and add the installed copy again.
 
 ### Optional packaging
 
@@ -43,7 +43,7 @@ Open the DMG, drag the app to Applications, and eject the image. The disk image 
 
 Open **⇆ → Keyboard Shortcuts…**. Select a key and modifiers for each action, then choose **Save**. Include Control, Option, or Command in each combination. The picker uses US physical key positions for letters and numbers. **Restore Defaults** fills in the original shortcuts for review. Choose **Save** to apply them or **Cancel** to discard changes.
 
-At launch and on Save, the helper checks enabled macOS keyboard shortcuts and requests exclusive global registration. It rejects duplicate assignments and keeps your current shortcuts if either new one fails. If registration fails at launch, **⇆ ⚠** means both shortcuts are inactive. Choose new ones or free the conflict and save again.
+At launch and on Save, the helper checks enabled macOS keyboard shortcuts and requests exclusive global registration. It rejects duplicate assignments and keeps your current shortcuts if either new one fails. If registration fails at launch, the menu says **Shortcuts inactive**. Choose new ones or free the conflict and save again.
 
 macOS doesn't report every shortcut used by individual apps, custom keyboard handlers, or apps that aren't running. Avoid common editing shortcuts like Command+C. Test both combinations with your presentation apps open. Reopen the picker and save again to recheck system settings after changing them.
 
@@ -60,12 +60,12 @@ After replacing the app, check the menu and toggle the setting off and on if nee
 ## Troubleshooting
 
 - **Shortcut already in use?** Quit any other copy of the helper and check for conflicts in other apps and macOS Keyboard Shortcuts.
-- **The icon appears but nothing moves?** Check Accessibility access for the installed copy. Make sure ShowNotes is running, visible, and presenting a card. Hidden apps and minimized windows are skipped.
+- **The icon appears but nothing moves?** Check the installed copy’s [permission to control ShowNotes](#build-and-install). Make sure ShowNotes is running, visible, and presenting a card. Hidden apps and minimized windows are skipped.
 - **Stopped working after an update?** Detection relies on a window titled `ShowNotes` and English accessibility labels such as `Card 1 title` or `Card 1 notes`. A different language or a change to the ShowNotes interface may prevent a match.
 
 ## Privacy
 
-Accessibility is a broad macOS permission. On either shortcut, the helper checks ShowNotes window titles, minimized state, and accessibility elements for a card. If it finds one, it sends an arrow key directly to the ShowNotes process. It doesn’t record keystrokes, save notes, or make network requests. See [the event handler](Sources/main.swift) and [card detection](Sources/CardDetection.swift).
+On macOS 27.3 and later, the helper requests control of ShowNotes specifically. If you previously authorized control of your entire Mac, the helper cannot narrow that permission itself. [Apple explains how to remove the old grant and choose specific apps](https://support.apple.com/en-us/149699). On either shortcut, the helper checks ShowNotes window titles, minimized state, and accessibility elements for a card. If it finds one, it sends an arrow key directly to the ShowNotes process. It doesn’t record keystrokes, save notes, or make network requests. See [the event handler](Sources/main.swift) and [card detection](Sources/CardDetection.swift).
 
 ## Contributing
 

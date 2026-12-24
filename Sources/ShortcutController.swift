@@ -36,6 +36,8 @@ private final class ShortcutRow {
 
 final class ShortcutController: NSObject, NSMenuDelegate {
   private let bar = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+  private let accessNotice = NSMenuItem(
+    title: "Allow Access to ShowNotes…", action: #selector(requestAccess), keyEquivalent: "")
   private let versionNotice = NSMenuItem(
     title: "Requires ShowNotes 2.0.x", action: nil, keyEquivalent: "")
   private let names = ["Next card", "Previous card"]
@@ -57,13 +59,15 @@ final class ShortcutController: NSObject, NSMenuDelegate {
   }
 
   private func updateMenu() {
-    bar.button?.title = hotKeys.active.isEmpty ? "⇆ ⚠" : "⇆"
-    bar.button?.toolTip = "ShowNotes Keys"
+    refreshAccess()
     let menu = NSMenu()
     menu.delegate = self
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     let title = version.map { "ShowNotes Keys \($0)" } ?? "ShowNotes Keys"
     menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
+    accessNotice.menu?.removeItem(accessNotice)
+    accessNotice.target = self
+    menu.addItem(accessNotice)
     versionNotice.menu?.removeItem(versionNotice)
     menu.addItem(versionNotice)
     if hotKeys.active.isEmpty {
@@ -86,7 +90,29 @@ final class ShortcutController: NSObject, NSMenuDelegate {
     bar.menu = menu
   }
 
+  func showAccessWarning() {
+    accessNotice.isHidden = false
+    bar.button?.title = "⇆ ⚠"
+    bar.button?.toolTip = "ShowNotes Keys needs permission to control ShowNotes"
+  }
+
+  private func refreshAccess() {
+    if !smokeTest && !hasShowNotesAccess() {
+      showAccessWarning()
+      return
+    }
+    accessNotice.isHidden = true
+    bar.button?.title = hotKeys.active.isEmpty ? "⇆ ⚠" : "⇆"
+    bar.button?.toolTip = "ShowNotes Keys"
+  }
+
+  @objc private func requestAccess() {
+    _ = hasShowNotesAccess(prompt: true)
+    refreshAccess()
+  }
+
   func menuNeedsUpdate(_ menu: NSMenu) {
+    refreshAccess()
     versionNotice.isHidden = runningShowNotes.map(isSupported) ?? true
     guard #available(macOS 13.0, *),
       let item = menu.items.first(where: { $0.action == #selector(toggleLogin) })

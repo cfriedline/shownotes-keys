@@ -22,8 +22,19 @@ func hasCard(_ window: AXUIElement) -> Bool {
   )
 }
 
+let showNotesID = "com.shownotes.app"
+
+func hasShowNotesAccess(prompt: Bool = false) -> Bool {
+  var options: [String: Any] = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: prompt]
+  if #available(macOS 27.3, *) {
+    // The string value of kAXTrustedCheckOptionTargetBundleIdentifier lets older SDKs build this.
+    options["AXTrustedCheckOptionTargetBundleIdentifier"] = showNotesID
+  }
+  return AXIsProcessTrustedWithOptions(options as CFDictionary)
+}
+
 var runningShowNotes: NSRunningApplication? {
-  NSRunningApplication.runningApplications(withBundleIdentifier: "com.shownotes.app").first
+  NSRunningApplication.runningApplications(withBundleIdentifier: showNotesID).first
 }
 
 func isSupported(_ target: NSRunningApplication) -> Bool {
@@ -37,7 +48,13 @@ func sendArrow(_ code: Int) {
   let pid = target.processIdentifier
   let element = AXUIElementCreateApplication(pid)
   AXUIElementSetMessagingTimeout(element, 0.25)
-  guard let windows = attribute(element, kAXWindowsAttribute) as? [AXUIElement],
+  var value: CFTypeRef?
+  let result = AXUIElementCopyAttributeValue(element, kAXWindowsAttribute as CFString, &value)
+  if result == .apiDisabled {
+    controller.showAccessWarning()
+    return
+  }
+  guard let windows = value as? [AXUIElement],
     windows.contains(where: hasCard)
   else { return }
 
