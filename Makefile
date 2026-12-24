@@ -1,5 +1,9 @@
 APP := .build/ShowNotes Keys.app
 CONTENTS := $(APP)/Contents
+VERSION := $(shell awk '/^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$$/ { v = $$0 } END { if (NR == 1) print v }' VERSION)
+ifeq ($(VERSION),)
+$(error VERSION must contain a single major.minor.patch version)
+endif
 MIN_OS := $(shell plutil -extract LSMinimumSystemVersion raw Info.plist)
 ARCHS := $(shell uname -m)
 export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/ModuleCache
@@ -16,6 +20,7 @@ build: .build/AppIcon.icns
 	done
 	lipo -create $(addprefix .build/CardKeys-,$(ARCHS)) -output "$(CONTENTS)/MacOS/CardKeys"
 	cp Info.plist "$(CONTENTS)/Info.plist"
+	plutil -insert CFBundleShortVersionString -string "$(VERSION)" "$(CONTENTS)/Info.plist"
 	plutil -lint "$(CONTENTS)/Info.plist"
 	codesign --force --sign - "$(APP)"
 	codesign --verify --strict "$(APP)"
@@ -28,11 +33,12 @@ test:
 # Run the existing bundle so a downloaded CI artifact is never rebuilt here.
 .PHONY: smoke
 smoke:
+	test "$$(plutil -extract CFBundleShortVersionString raw "$(CONTENTS)/Info.plist")" = "$(VERSION)"
 	codesign --verify --all-architectures --strict "$(APP)"
 	"$(CONTENTS)/MacOS/CardKeys" --smoke-test
 
 INSTALL_DIR ?= $(HOME)/Applications
-DMG := .build/ShowNotes Keys.dmg
+DMG := .build/ShowNotes-Keys-$(VERSION).dmg
 
 .PHONY: install dmg
 

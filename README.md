@@ -35,7 +35,9 @@ The build is signed locally with an ad hoc signature. Build on the Mac where you
 
 ### Optional packaging
 
-Skip this if you used `make install`. To create a drag-and-drop disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build also creates `.build/ShowNotes Keys.dmg.zip` to preserve the Finder icon during transfer. Open `.build/ShowNotes Keys.dmg`, drag the app to Applications, and eject the image. The disk image includes a universal app for Apple silicon and Intel. It is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
+Skip this if you used `make install`. To create a drag-and-drop disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build reads the helper’s version from [VERSION](VERSION) for the menu, app metadata, and filenames. For example, version 0.0.1 produces `.build/ShowNotes-Keys-0.0.1.dmg` and a matching `.dmg.zip` that preserves the Finder icon during transfer.
+
+Open the DMG, drag the app to Applications, and eject the image. The disk image includes a universal app for Apple silicon and Intel. It is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
 
 ## Change the shortcuts
 

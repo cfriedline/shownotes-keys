@@ -61,7 +61,9 @@ final class ShortcutController: NSObject, NSMenuDelegate {
     bar.button?.toolTip = "ShowNotes Keys"
     let menu = NSMenu()
     menu.delegate = self
-    menu.addItem(withTitle: "ShowNotes Keys", action: nil, keyEquivalent: "")
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+    let title = version.map { "ShowNotes Keys \($0)" } ?? "ShowNotes Keys"
+    menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
     versionNotice.menu?.removeItem(versionNotice)
     menu.addItem(versionNotice)
     if hotKeys.active.isEmpty {
