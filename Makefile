@@ -8,6 +8,7 @@ build: .build/AppIcon.icns
 	mkdir -p "$(CONTENTS)/MacOS"
 	mkdir -p "$(CONTENTS)/Resources"
 	cp .build/AppIcon.icns "$(CONTENTS)/Resources/"
+	cp LICENSE "$(CONTENTS)/Resources/LICENSE.txt"
 	swiftc -O Sources/*.swift -o "$(CONTENTS)/MacOS/CardKeys"
 	cp Info.plist "$(CONTENTS)/Info.plist"
 	plutil -lint "$(CONTENTS)/Info.plist"

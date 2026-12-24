@@ -19,7 +19,8 @@ trap cleanup EXIT
 mkdir "$work/stage" "$volume"
 ditto "$app" "$work/stage/ShowNotes Keys.app"
 ln -s /Applications "$work/stage/Applications"
-cp LICENSE "$work/stage/LICENSE.txt"
+swift Scripts/InstallerBackground.swift "$work"
+tiffutil -cathidpicheck "$work/install-1.tiff" "$work/install-2.tiff" -out "$work/stage/.background.tiff"
 cp "$icon" "$work/stage/.VolumeIcon.icns"
 
 # Mark the actual volume root before compressing the image.
@@ -27,6 +28,7 @@ hdiutil create -volname "ShowNotes Keys" -srcfolder "$work/stage" -format UDRW "
 hdiutil attach -nobrowse -mountpoint "$volume" "$work/writable.dmg"
 mounted=true
 xcrun SetFile -a C "$volume"
+uv run --no-project --script Scripts/layout.py "$volume"
 hdiutil detach "$volume"
 mounted=false
 hdiutil convert "$work/writable.dmg" -format UDZO -o "$work/final.dmg"
