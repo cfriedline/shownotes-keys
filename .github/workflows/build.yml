@@ -1,10 +1,68 @@
 name: macOS build
-on: [push, pull_request]
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
 permissions:
   contents: read
+
 jobs:
-  build:
-    runs-on: macos-latest
+  tests:
+    name: Pull request unit tests
+    if: github.event.action != 'closed'
+    runs-on: macos-26
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: make test universal
+        with:
+          persist-credentials: false
+      - run: make test
+
+  build:
+    name: Build and test on Apple silicon
+    if: github.event.action == 'closed' && github.event.pull_request.merged == true
+    outputs:
+      artifact_id: ${{ steps.archive.outputs.artifact-id }}
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Verify native host
+        run: test "$(uname -m)" = arm64
+      - run: make universal
+      - name: Archive the signed app with executable permissions
+        run: ditto -c -k --keepParent ".build/ShowNotes Keys.app" "$RUNNER_TEMP/universal.zip"
+      - uses: actions/upload-artifact@v4
+        id: archive
+        with:
+          name: universal-app
+          path: ${{ runner.temp }}/universal.zip
+          if-no-files-found: error
+          retention-days: 7
+      - run: make test smoke
+
+  intel:
+    name: Test the same app on Intel
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.artifact_id != '' }}
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - name: Verify native host
+        run: test "$(uname -m)" = x86_64
+      - run: make test
+      - uses: actions/download-artifact@v4
+        with:
+          name: universal-app
+          path: ${{ runner.temp }}
+      - name: Unpack and launch the universal app
+        run: |
+          ditto -x -k "$RUNNER_TEMP/universal.zip" .build
+          make smoke

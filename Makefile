@@ -25,6 +25,12 @@ test:
 	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Sources/ShowNotesVersion.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
 
+# Run the existing bundle so a downloaded CI artifact is never rebuilt here.
+.PHONY: smoke
+smoke:
+	codesign --verify --all-architectures --strict "$(APP)"
+	"$(CONTENTS)/MacOS/CardKeys" --smoke-test
+
 INSTALL_DIR ?= $(HOME)/Applications
 DMG := .build/ShowNotes Keys.dmg
 

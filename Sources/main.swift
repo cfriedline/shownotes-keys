@@ -1,6 +1,7 @@
 import AppKit
 import Carbon
 
+let smokeTest = CommandLine.arguments.contains("--smoke-test")
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 
@@ -49,6 +50,10 @@ func sendArrow(_ code: Int) {
 }
 
 func fail(_ message: String) -> Never {
+  if smokeTest {
+    fputs(message + "\n", stderr)
+    exit(1)
+  }
   let alert = NSAlert()
   alert.messageText = "ShowNotes Keys couldn’t start"
   alert.informativeText = message
@@ -77,4 +82,11 @@ guard result == noErr else { fail("Couldn’t install the keyboard handler (\(re
 
 let controller = ShortcutController()
 controller.start()
+if smokeTest {
+  guard hotKeys.active.count == 2 else { fail("Could not register both shortcuts.") }
+  DispatchQueue.main.async {
+    print("Menu bar app started with both shortcuts registered.")
+    app.terminate(nil)
+  }
+}
 app.run()
