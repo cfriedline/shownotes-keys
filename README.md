@@ -8,11 +8,21 @@ Move through your ShowNotes speaker cards while your browser or slide deck keeps
 
 You’ll need macOS 15 Sequoia or later (Apple silicon or Intel) and a separate copy of [ShowNotes 2.0.x](https://shownotes.app/). The installer requires no developer tools.
 
-1. Under **Assets**, download the file ending in `.dmg`. The `.dmg.zip` contains the same installer with its Finder icon. If you choose the ZIP, double-click it to unpack it.
+1. On the GitHub release page linked above, expand **Assets** and download the file ending in `.dmg`. The installers are attached to the release, separate from the repository’s `Assets/` folder and source code archives.
+   - If you prefer the `.dmg.zip` download, double-click it to unpack the same DMG with its Finder icon.
 2. Open the DMG, drag **ShowNotes Keys** to **Applications**, then eject the disk image.
-3. Launch **ShowNotes Keys** from Applications. Look for **⇆** in the menu bar and follow the [permission instructions](#allow-control-of-shownotes) below.
+3. Launch **ShowNotes Keys** from Applications. If macOS blocks it, follow the steps below. Once **⇆** appears in the menu bar, [allow control of ShowNotes](#allow-control-of-shownotes).
 
-The app is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks the app, you can [build from source](#build-from-source).
+### If macOS can’t verify ShowNotes Keys
+
+ShowNotes Keys is ad hoc signed and hasn’t been notarized by Apple. If macOS says it can’t verify the developer or check the app for malicious software, proceed only if you downloaded it from this project’s GitHub release and trust the app.
+
+1. Dismiss the warning after trying to open **ShowNotes Keys** from **Applications**.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Find the message naming **ShowNotes Keys** and click **Open Anyway**. The button is available for about an hour after a blocked launch. If it’s missing, try opening the app again and return to this pane.
+4. Authenticate if prompted, then click **Open** to confirm. macOS saves the exception for this app.
+
+If macOS reports that the app is damaged or will harm your Mac, stop. Don’t override that warning. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445). You can also [build from source](#build-from-source).
 
 ### Allow control of ShowNotes
 
