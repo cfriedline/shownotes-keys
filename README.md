@@ -1,4 +1,4 @@
-# <img src="Assets/AppIcon.png" width="48" height="48" align="middle" alt="">ShowNotes Keys
+# <img src="Assets/AppIcon.png" width="40" height="40" align="left" alt="">ShowNotes Keys
 
 Move through your ShowNotes speaker cards while your browser or slide deck keeps keyboard focus. This independent macOS menu bar app lets you change notes and slides separately.
 
@@ -60,7 +60,15 @@ When you finish the last card for a slide, press **→** on its own to advance t
 
 ## Change the shortcuts
 
-Open **⇆ → Keyboard Shortcuts…**. Select a key and modifiers for each action, then choose **Save**. Include Control, Option, or Command in each combination. The picker uses US physical key positions for letters and numbers. **Restore Defaults** fills in the original shortcuts for review. Choose **Save** to apply them or **Cancel** to discard changes.
+Click **⇆** in the menu bar to see your current shortcuts. Choose **Keyboard Shortcuts…** to change them.
+
+![ShowNotes Keys menu with the next and previous card shortcuts, Keyboard Shortcuts, and Launch at Login](Assets/MenuBar.png)
+
+Select a key for each action and include at least one of **Control**, **Option**, or **Command**. The picker uses US physical key positions for letters and numbers.
+
+![Keyboard shortcut settings showing Control, Option and Command selected with the right arrow for Next card and left arrow for Previous card](Assets/KeyboardShortcuts.png)
+
+Choose **Save** to apply your changes or **Cancel** to discard them. **Restore Defaults** fills in the original shortcuts for review.
 
 At launch and on Save, the helper checks enabled macOS keyboard shortcuts and requests exclusive global registration. It rejects duplicate assignments and keeps your current shortcuts if either new one fails. If registration fails at launch, the menu says **Shortcuts inactive**. Choose new ones or free the conflict and save again.
 
