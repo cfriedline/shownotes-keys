@@ -27,7 +27,7 @@ build: .build/AppIcon.icns
 
 test:
 	mkdir -p .build
-	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Sources/ShowNotesVersion.swift Tests/main.swift -o .build/CardDetectionTests
+	swiftc -target "$(shell uname -m)-apple-macosx$(MIN_OS)" Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Sources/ShowNotesVersion.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
 
 # Run the existing bundle so a downloaded CI artifact is never rebuilt here.

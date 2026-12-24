@@ -3,7 +3,7 @@
 ## Project layout
 
 - Edit the menu bar helper in `Sources/`. The executable starts in `Sources/main.swift`. `Package.swift` supports the Swift extension in VS Code. Use the Makefile for signed app bundles.
-- Keep the helper compatible with macOS 13 on Intel and Apple silicon. `Info.plist` supplies the deployment target. Keep `Package.swift` aligned with it.
+- Keep the helper compatible with macOS 15 on Intel and Apple silicon. `Info.plist` supplies the deployment target. Keep `Package.swift` aligned with it.
 - `VERSION` holds the helper’s version. The ShowNotes 2.0.x compatibility check lives in `Sources/ShowNotesVersion.swift`.
 - Packaging uses `Assets/AppIcon.png` and `Scripts/`. Build outputs go in `.build/`. Leave ignored root-level prototypes, old app copies, logs, and presentation material out of commits and release assets.
 

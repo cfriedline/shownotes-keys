@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "ShowNotesKeys",
-  platforms: [.macOS(.v13)],
+  platforms: [.macOS("15.0")],
   targets: [
     .executableTarget(name: "CardKeys", path: "Sources")
   ]

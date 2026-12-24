@@ -79,10 +79,8 @@ final class ShortcutController: NSObject, NSMenuDelegate {
     menu.addItem(.separator())
     menu.addItem(withTitle: "Keyboard Shortcuts…", action: #selector(configure), keyEquivalent: "")
       .target = self
-    if #available(macOS 13.0, *) {
-      menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
-        .target = self
-    }
+    menu.addItem(withTitle: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
+      .target = self
     menu.addItem(.separator())
     menu.addItem(
       withTitle: "Quit ShowNotes Keys", action: #selector(NSApplication.terminate(_:)),
@@ -163,15 +161,13 @@ final class ShortcutController: NSObject, NSMenuDelegate {
   func menuNeedsUpdate(_ menu: NSMenu) {
     refreshAccess()
     versionNotice.isHidden = runningShowNotes.map(isSupported) ?? true
-    guard #available(macOS 13.0, *),
-      let item = menu.items.first(where: { $0.action == #selector(toggleLogin) })
+    guard let item = menu.items.first(where: { $0.action == #selector(toggleLogin) })
     else { return }
     let status = LoginItem().status()
     item.state = status == .enabled ? .on : .off
     item.title = status == .requiresApproval ? "Launch at Login (Approval Required)…" : "Launch at Login"
   }
 
-  @available(macOS 13.0, *)
   @objc private func toggleLogin() {
     do {
       try LoginItem().toggle()

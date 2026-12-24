@@ -18,7 +18,7 @@ When you finish the last card for a slide, press **→** on its own to advance t
 
 ## Build and install
 
-You need macOS 13 Ventura or later on Apple silicon or Intel, [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode, and a separate copy of **ShowNotes 2.0.x** (`com.shownotes.app`). The helper accepts 2.0 and 2.0 patch releases. It skips other versions and unreadable versions and displays a notice in the menu. The helper has no third-party dependencies.
+You need macOS 15 Sequoia or later on Apple silicon or Intel, [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode, and a separate copy of **ShowNotes 2.0.x** (`com.shownotes.app`). The helper accepts 2.0 and 2.0 patch releases. It skips other versions and unreadable versions and displays a notice in the menu. The helper has no third-party dependencies.
 
 1. If you don’t have the developer tools, run `xcode-select --install` and finish the installer.
 2. Download or clone this repository. In Terminal, change to its root directory and run
@@ -42,7 +42,7 @@ If the menu shows **⇆ → Allow Access to ShowNotes…**, select it and click 
 
 If the helper already has control of your entire Mac, [remove that grant and add it again with only ShowNotes selected](https://support.apple.com/en-us/149699).
 
-**macOS 13 through 27.2 — broader Accessibility permission**
+**macOS 15 through 27.2 — broader Accessibility permission**
 
 Open [**Accessibility**](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) and turn on **ShowNotes Keys**. If it’s missing, click **+**, select the installed helper, and click **Open**. These versions can’t restrict Accessibility access to ShowNotes alone. Enable it only if you’re comfortable granting the helper permission to control other apps.
 
@@ -70,7 +70,7 @@ In ShowNotes, select your deck and click **Present**. Leave the card open, then 
 
 ## Launch at login
 
-On macOS 13 or later, open your installed copy and choose **⇆ → Launch at Login** to start the helper when you sign in. A checkmark means it’s enabled. Choose it again to turn it off. If approval is required, the menu item opens Login Items in System Settings. Quitting the app leaves this preference unchanged.
+Open your installed copy and choose **⇆ → Launch at Login** to start the helper when you sign in. A checkmark means it’s enabled. Choose it again to turn it off. If approval is required, the menu item opens Login Items in System Settings. Quitting the app leaves this preference unchanged.
 
 After replacing the app, check the menu and toggle the setting off and on if needed. To uninstall, quit it, remove any login and Accessibility entries, and move the app to the Trash.
 
@@ -96,7 +96,7 @@ Merging a PR into `main` or pushing a version tag builds the universal app once 
 
 The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
 
-The build checks the macOS 13 deployment target in both executable slices. [GitHub’s standard hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) do not cover macOS 13 or 14. Runtime testing on those versions requires a separate Mac or runner. CI also leaves live presentations, permission prompts, and login behavior to manual testing.
+The build checks that both architectures target macOS 15. Live presentations, permission prompts, and login behavior still need manual testing.
 
 For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 

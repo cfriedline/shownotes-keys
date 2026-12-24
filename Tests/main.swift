@@ -65,7 +65,7 @@ let decoded = try JSONDecoder().decode([Shortcut].self, from: encoded)
 assert(decoded == keys.active)
 print("Shortcut tests passed")
 
-if #available(macOS 13.0, *) {
+do {
   var status = SMAppService.Status.notRegistered
   var settingsOpened = 0
   var approvalNeeded = false

@@ -135,4 +135,4 @@ jobs:
           test "$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$tag" "$dmg" "$dmg.zip" --verify-tag --generate-notes \
             --title "ShowNotes Keys $tag" \
-            --notes "For macOS 13 or later on Intel and Apple silicon with ShowNotes 2.0.x. The ZIP contains the same DMG with its Finder icon. The app is ad hoc signed and has not been notarized."
+            --notes "For macOS 15 or later on Intel and Apple silicon with ShowNotes 2.0.x. The ZIP contains the same DMG with its Finder icon. The app is ad hoc signed and has not been notarized."

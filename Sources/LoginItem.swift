@@ -1,6 +1,5 @@
 import ServiceManagement
 
-@available(macOS 13.0, *)
 struct LoginItem {
   var status: () -> SMAppService.Status = { SMAppService.mainApp.status }
   var register: () throws -> Void = { try SMAppService.mainApp.register() }
