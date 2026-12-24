@@ -16,3 +16,23 @@ test:
 	mkdir -p .build
 	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
+
+INSTALL_DIR ?= $(HOME)/Applications
+DMG := .build/ShowNotes Keys.dmg
+
+.PHONY: install dmg
+
+install: build
+	mkdir -p "$(INSTALL_DIR)"
+	test ! -e "$(INSTALL_DIR)/ShowNotes Keys.app" || { echo "Move the existing copy out of $(INSTALL_DIR) before installing."; exit 1; }
+	ditto "$(APP)" "$(INSTALL_DIR)/ShowNotes Keys.app"
+	codesign --verify --strict "$(INSTALL_DIR)/ShowNotes Keys.app"
+
+dmg: build
+	@stage=$$(mktemp -d .build/dmg.XXXXXX) || exit 1; \
+	trap 'rm -rf "$$stage"' EXIT; \
+	ditto "$(APP)" "$$stage/ShowNotes Keys.app" && \
+	ln -s /Applications "$$stage/Applications" && \
+	cp LICENSE "$$stage/LICENSE.txt" && \
+	hdiutil create -ov -volname "ShowNotes Keys" -srcfolder "$$stage" -format UDZO "$(DMG)" && \
+	hdiutil verify "$(DMG)"

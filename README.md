@@ -16,14 +16,18 @@ You need a Mac, [Apple’s Command Line Tools](https://developer.apple.com/xcode
 2. Download or clone this repository. In Terminal, change to its root directory and run
 
    ```sh
-   make
-   open -R ".build/ShowNotes Keys.app"
+   make install
+   open "$HOME/Applications/ShowNotes Keys.app"
    ```
 
-3. Finder will select the built app. Drag it to Applications and launch it from there. **⇆** in the menu bar means both shortcuts registered.
+3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. **⇆** in the menu bar means both shortcuts registered.
 4. In **System Settings → Privacy & Security → Accessibility**, add **ShowNotes Keys** with the **+** button and enable it. Quit the helper from **⇆** and reopen it.
 
 The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the old Accessibility entry and add the new one.
+
+### Optional packaging
+
+Skip this if you used `make install`. To create a drag-and-drop disk image without installing anything, run `make dmg`. Open `.build/ShowNotes Keys.dmg`, drag the app to Applications, and eject the image. The included app is built for the build Mac’s architecture and is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
 
 ## Change the shortcuts
 
