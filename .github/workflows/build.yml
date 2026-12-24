@@ -10,9 +10,13 @@ permissions:
 
 jobs:
   tests:
-    name: Pull request unit tests
+    name: Pull request unit tests (${{ matrix.runner }})
     if: github.event_name == 'pull_request' && github.event.action != 'closed'
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +25,7 @@ jobs:
       - run: make test
 
   build:
-    name: Build and test on Apple silicon
+    name: Build and test on macOS 26 (arm64)
     if: >-
       (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged) ||
       (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted)
@@ -35,7 +39,9 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
           persist-credentials: false
       - name: Verify native host
-        run: test "$(uname -m)" = arm64
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 26
       - name: Validate release version
         if: github.event_name == 'push'
         run: make check-release-tag
@@ -70,11 +76,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  intel:
-    name: Test the same app on Intel
+  compatibility:
+    name: Test macOS ${{ matrix.os }} (${{ matrix.arch }})
     needs: build
     if: ${{ !cancelled() && needs.build.outputs.artifact_id != '' }}
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, os: 15, arch: arm64 }
+          - { runner: macos-15-intel, os: 15, arch: x86_64 }
+          - { runner: macos-26-intel, os: 26, arch: x86_64 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -82,7 +95,9 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
           persist-credentials: false
       - name: Verify native host
-        run: test "$(uname -m)" = x86_64
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          test "$(sw_vers -productVersion | cut -d. -f1)" = "${{ matrix.os }}"
       - run: make test
       - uses: actions/download-artifact@v4
         with:
@@ -96,7 +111,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-    needs: [build, intel]
+    needs: [build, compatibility]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: release-${{ github.ref }}

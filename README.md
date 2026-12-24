@@ -90,11 +90,13 @@ Open the repository folder in VS Code with the Swift extension. `Package.swift` 
 
 Run `make test universal` to build and test locally. It runs tests on the host and checks both architectures and their minimum OS versions in the universal app. A local `make install` builds only for the host. The tests use simulated accessibility elements and shortcut registrations and require no permissions. The build also checks the app’s property list and signature.
 
-For pull requests targeting `main`, GitHub Actions runs `make test` when the PR opens, reopens, or receives new commits.
+For pull requests targeting `main`, GitHub Actions runs `make test` on macOS 15 and 26 (Apple silicon) when the PR opens, reopens, or receives new commits.
 
-Merging a PR into `main` or pushing a version tag runs the full build. GitHub Actions builds the exact commit on Apple silicon and transfers the signed universal app to an Intel runner. The test build is retained for seven days. Each host runs the tests natively. The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
+Merging a PR into `main` or pushing a version tag builds the universal app once on macOS 26 (Apple silicon). CI runs unit tests and launches that same app on both Intel and Apple silicon running macOS 15 and 26. All four combinations must pass before a tag can publish a release. GitHub retains the test build for seven days.
 
-CI does not exercise live ShowNotes presentations, Accessibility permission prompts, or login behavior. Neither runner tests the minimum macOS 13 release.
+The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
+
+The build checks the macOS 13 deployment target in both executable slices. [GitHub’s standard hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) do not cover macOS 13 or 14. Runtime testing on those versions requires a separate Mac or runner. CI also leaves live presentations, permission prompts, and login behavior to manual testing.
 
 For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 
