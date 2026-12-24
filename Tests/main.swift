@@ -85,3 +85,11 @@ if #available(macOS 13.0, *) {
   assert(settingsOpened == 2)
   print("Login item tests passed")
 }
+
+for version in ["2.0", "2.0.0", "2.0.12"] {
+  assert(supportsShowNotes(version))
+}
+for version in [nil, "1.9", "2", "2.0.", "2.0.beta", "2.0.1.2", "2.1", "3.0"] {
+  assert(!supportsShowNotes(version))
+}
+print("ShowNotes version tests passed")

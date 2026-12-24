@@ -1,5 +1,7 @@
 APP := .build/ShowNotes Keys.app
 CONTENTS := $(APP)/Contents
+MIN_OS := $(shell plutil -extract LSMinimumSystemVersion raw Info.plist)
+ARCHS := $(shell uname -m)
 export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/ModuleCache
 
 .PHONY: build test
@@ -9,7 +11,10 @@ build: .build/AppIcon.icns
 	mkdir -p "$(CONTENTS)/Resources"
 	cp .build/AppIcon.icns "$(CONTENTS)/Resources/"
 	cp LICENSE "$(CONTENTS)/Resources/LICENSE.txt"
-	swiftc -O Sources/*.swift -o "$(CONTENTS)/MacOS/CardKeys"
+	@set -e; for arch in $(ARCHS); do \
+		swiftc -O -target "$$arch-apple-macosx$(MIN_OS)" Sources/*.swift -o ".build/CardKeys-$$arch"; \
+	done
+	lipo -create $(addprefix .build/CardKeys-,$(ARCHS)) -output "$(CONTENTS)/MacOS/CardKeys"
 	cp Info.plist "$(CONTENTS)/Info.plist"
 	plutil -lint "$(CONTENTS)/Info.plist"
 	codesign --force --sign - "$(APP)"
@@ -17,7 +22,7 @@ build: .build/AppIcon.icns
 
 test:
 	mkdir -p .build
-	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Tests/main.swift -o .build/CardDetectionTests
+	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Sources/ShowNotesVersion.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
 
 INSTALL_DIR ?= $(HOME)/Applications
@@ -31,7 +36,15 @@ install: build
 	ditto "$(APP)" "$(INSTALL_DIR)/ShowNotes Keys.app"
 	codesign --verify --strict "$(INSTALL_DIR)/ShowNotes Keys.app"
 
-dmg: build
+.PHONY: universal
+universal: ARCHS := arm64 x86_64
+universal: build
+	@set -e; for arch in $(ARCHS); do \
+		xcrun vtool -arch "$$arch" -show-build "$(CONTENTS)/MacOS/CardKeys" | \
+			awk -v expected="$(MIN_OS)" '$$1 == "minos" && $$2 == expected { ok=1 } END { exit !ok }'; \
+	done
+
+dmg: universal
 	sh Scripts/package-dmg.sh "$(APP)" "$(DMG)"
 
 .build/AppIcon.icns: Assets/AppIcon.png

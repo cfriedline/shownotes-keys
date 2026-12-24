@@ -36,6 +36,8 @@ private final class ShortcutRow {
 
 final class ShortcutController: NSObject, NSMenuDelegate {
   private let bar = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+  private let versionNotice = NSMenuItem(
+    title: "Requires ShowNotes 2.0.x", action: nil, keyEquivalent: "")
   private let names = ["Next card", "Previous card"]
   private let preference = "cardShortcuts"
   private var selected = Shortcut.defaults
@@ -60,6 +62,8 @@ final class ShortcutController: NSObject, NSMenuDelegate {
     let menu = NSMenu()
     menu.delegate = self
     menu.addItem(withTitle: "ShowNotes Keys", action: nil, keyEquivalent: "")
+    versionNotice.menu?.removeItem(versionNotice)
+    menu.addItem(versionNotice)
     if hotKeys.active.isEmpty {
       menu.addItem(withTitle: "Shortcuts inactive", action: nil, keyEquivalent: "")
     }
@@ -81,6 +85,7 @@ final class ShortcutController: NSObject, NSMenuDelegate {
   }
 
   func menuNeedsUpdate(_ menu: NSMenu) {
+    versionNotice.isHidden = runningShowNotes.map(isSupported) ?? true
     guard #available(macOS 13.0, *),
       let item = menu.items.first(where: { $0.action == #selector(toggleLogin) })
     else { return }

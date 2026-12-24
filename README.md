@@ -2,15 +2,23 @@
 
 Move through your ShowNotes speaker cards while your browser or slide deck keeps keyboard focus. This independent macOS menu bar app lets you change notes and slides separately.
 
-| Default shortcut | Action |
+## Presenting with Google Slides
+
+One slide might take three cards of speaker notes. With ShowNotes Keys running, you can work through all three while your audience stays on the same slide.
+
+Start your Google Slides slideshow. In ShowNotes, select your deck and click **Present**. Leave the speaker card visible over the slides, then click the slideshow underneath so Google Slides has keyboard focus.
+
+| Default shortcut | What changes |
 | --- | --- |
-| Control + Option + Command + → | Next card |
-| Control + Option + Command + ← | Previous card |
-| ← or → alone | Handled by the foreground app |
+| → or ← alone | Move forward or back in Google Slides. Your notes stay put. |
+| Control + Option + Command + → | Advance one ShowNotes card. The slide stays put. |
+| Control + Option + Command + ← | Go back one ShowNotes card. The slide stays put. |
+
+When you finish the last card for a slide, press **→** on its own to advance the slide. You can keep Google Slides in focus throughout the talk.
 
 ## Build and install
 
-You need a Mac, [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode, and a separate copy of ShowNotes (`com.shownotes.app`). The helper has no third-party dependencies.
+You need macOS 13 Ventura or later on Apple silicon or Intel, [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode, and a separate copy of **ShowNotes 2.0.x** (`com.shownotes.app`). The helper accepts 2.0 and 2.0 patch releases. It skips other versions and unreadable versions and displays a notice in the menu. The helper has no third-party dependencies.
 
 1. If you don’t have the developer tools, run `xcode-select --install` and finish the installer.
 2. Download or clone this repository. In Terminal, change to its root directory and run
@@ -27,7 +35,7 @@ The build is signed locally with an ad hoc signature. Build on the Mac where you
 
 ### Optional packaging
 
-Skip this if you used `make install`. To create a drag-and-drop disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build also creates `.build/ShowNotes Keys.dmg.zip` to preserve the Finder icon during transfer. Open `.build/ShowNotes Keys.dmg`, drag the app to Applications, and eject the image. The included app is built for the build Mac’s architecture and is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
+Skip this if you used `make install`. To create a drag-and-drop disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build also creates `.build/ShowNotes Keys.dmg.zip` to preserve the Finder icon during transfer. Open `.build/ShowNotes Keys.dmg`, drag the app to Applications, and eject the image. The disk image includes a universal app for Apple silicon and Intel. It is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
 
 ## Change the shortcuts
 
@@ -61,7 +69,7 @@ Accessibility is a broad macOS permission. On either shortcut, the helper checks
 
 Open the repository folder in VS Code with the Swift extension. `Package.swift` describes the executable for editor navigation and `swift build`. Use `make` to create the signed app bundle.
 
-Run `make test build` before submitting a change. The tests use simulated accessibility elements and shortcut registrations and require no permissions. The build also checks the app’s property list and signature.
+Run `make test universal` to match CI. It runs tests on the host and checks both architectures and their minimum OS versions in the universal app. A local `make install` builds only for the host. The tests use simulated accessibility elements and shortcut registrations and require no permissions. The build also checks the app’s property list and signature.
 
 For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 

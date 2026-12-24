@@ -21,12 +21,17 @@ func hasCard(_ window: AXUIElement) -> Bool {
   )
 }
 
+var runningShowNotes: NSRunningApplication? {
+  NSRunningApplication.runningApplications(withBundleIdentifier: "com.shownotes.app").first
+}
+
+func isSupported(_ target: NSRunningApplication) -> Bool {
+  guard let url = target.bundleURL, let bundle = Bundle(url: url) else { return false }
+  return supportsShowNotes(bundle.infoDictionary?["CFBundleShortVersionString"] as? String)
+}
+
 func sendArrow(_ code: Int) {
-  guard
-    let target = NSRunningApplication.runningApplications(
-      withBundleIdentifier: "com.shownotes.app"
-    ).first, !target.isHidden
-  else { return }
+  guard let target = runningShowNotes, !target.isHidden, isSupported(target) else { return }
 
   let pid = target.processIdentifier
   let element = AXUIElementCreateApplication(pid)
