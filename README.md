@@ -2,7 +2,7 @@
 
 Move through your ShowNotes speaker cards while your browser or slide deck keeps keyboard focus. This independent macOS menu bar app lets you change notes and slides separately.
 
-| Shortcut | Action |
+| Default shortcut | Action |
 | --- | --- |
 | Control + Option + Command + → | Next card |
 | Control + Option + Command + ← | Previous card |
@@ -25,6 +25,14 @@ You need a Mac, [Apple’s Command Line Tools](https://developer.apple.com/xcode
 
 The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the old Accessibility entry and add the new one.
 
+## Change the shortcuts
+
+Open **⇆ → Keyboard Shortcuts…**. Select a key and modifiers for each action, then choose **Save**. Include Control, Option, or Command in each combination. The picker uses US physical key positions for letters and numbers. **Restore Defaults** fills in the original shortcuts for review. Choose **Save** to apply them or **Cancel** to discard changes.
+
+At launch and on Save, the helper checks enabled macOS keyboard shortcuts and requests exclusive global registration. It rejects duplicate assignments and keeps your current shortcuts if either new one fails. If registration fails at launch, **⇆ ⚠** means both shortcuts are inactive. Choose new ones or free the conflict and save again.
+
+macOS doesn't report every shortcut used by individual apps, custom keyboard handlers, or apps that aren't running. Avoid common editing shortcuts like Command+C. Test both combinations with your presentation apps open. Reopen the picker and save again to recheck system settings after changing them.
+
 ## Present
 
 In ShowNotes, select your deck and click **Present**. Leave the card open, then click your slides or browser. Use the shortcuts above to move between cards. The helper reserves both shortcuts globally until you choose **⇆ → Quit ShowNotes Keys**, even when ShowNotes is closed.
@@ -43,9 +51,11 @@ Accessibility is a broad macOS permission. On either shortcut, the helper checks
 
 ## Contributing
 
-Run `make test build` before submitting a change. The tests use simulated accessibility elements and require no permissions. The build also checks the app’s property list and signature.
+Open the repository folder in VS Code with the Swift extension. `Package.swift` describes the executable for editor navigation and `swift build`. Use `make` to create the signed app bundle.
 
-For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged.
+Run `make test build` before submitting a change. The tests use simulated accessibility elements and shortcut registrations and require no permissions. The build also checks the app’s property list and signature.
+
+For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 
 For bug reports, include your macOS and ShowNotes versions, language, and steps to reproduce. Use sample notes and omit private deck content.
 

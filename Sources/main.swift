@@ -51,7 +51,7 @@ func fail(_ message: String) -> Never {
   exit(1)
 }
 
-let signature: OSType = 0x534E_4B59  // SNKY
+let hotKeys = HotKeys()
 let arrows = [kVK_RightArrow, kVK_LeftArrow]
 var hotKeyEvent = EventTypeSpec(
   eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
@@ -63,37 +63,13 @@ let result = InstallEventHandler(
       event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
       nil, MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
     guard status == noErr, hotKey.signature == signature,
-      arrows.indices.contains(Int(hotKey.id))
+      let action = hotKeys.action(for: hotKey.id)
     else { return OSStatus(eventNotHandledErr) }
-    sendArrow(arrows[Int(hotKey.id)])
+    if app.modalWindow == nil { sendArrow(arrows[action]) }
     return noErr
   }, 1, &hotKeyEvent, nil, nil)
 guard result == noErr else { fail("Couldn’t install the keyboard handler (\(result)).") }
 
-var keys = [EventHotKeyRef]()
-for (index, code) in arrows.enumerated() {
-  var ref: EventHotKeyRef?
-  let status = RegisterEventHotKey(
-    UInt32(code), UInt32(controlKey | optionKey | cmdKey),
-    EventHotKeyID(signature: signature, id: UInt32(index)), GetApplicationEventTarget(), 0, &ref)
-  guard status == noErr, let key = ref else {
-    fail(
-      "Couldn’t register ⌃⌥⌘\(index == 0 ? "→" : "←") (\(status)). Quit any other copy or free the shortcut and try again."
-    )
-  }
-  keys.append(key)
-}
-
-let bar = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-bar.button?.title = "⇆"
-bar.button?.toolTip = "ShowNotes Keys"
-let menu = NSMenu()
-for title in ["ShowNotes Keys", "Next card    ⌃⌥⌘→", "Previous card    ⌃⌥⌘←"] {
-  menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
-}
-menu.addItem(.separator())
-menu.addItem(
-  withTitle: "Quit ShowNotes Keys", action: #selector(NSApplication.terminate(_:)),
-  keyEquivalent: "")
-bar.menu = menu
+let controller = ShortcutController()
+controller.start()
 app.run()

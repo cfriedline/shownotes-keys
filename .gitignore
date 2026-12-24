@@ -3,6 +3,8 @@
 *.app/
 .build/
 .build-cache/
+.vscode/
+.swiftpm/
 DerivedData/
 *.xcuserstate
 xcuserdata/
@@ -10,6 +12,7 @@ xcuserdata/
 # Local prototypes and presentation material
 /CardKeys
 /*.swift
+!/Package.swift
 /Instructions.md
 /Presenter/
 /trackpad-before.txt

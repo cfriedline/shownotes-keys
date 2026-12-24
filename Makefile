@@ -14,5 +14,5 @@ build:
 
 test:
 	mkdir -p .build
-	swiftc Sources/CardDetection.swift Tests/main.swift -o .build/CardDetectionTests
+	swiftc Sources/CardDetection.swift Sources/Shortcuts.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
