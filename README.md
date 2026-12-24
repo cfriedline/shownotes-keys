@@ -1,4 +1,4 @@
-# ShowNotes Keys
+# <img src="Assets/AppIcon.png" width="48" height="48" align="middle" alt="">ShowNotes Keys
 
 Move through your ShowNotes speaker cards while your browser or slide deck keeps keyboard focus. This independent macOS menu bar app lets you change notes and slides separately.
 
