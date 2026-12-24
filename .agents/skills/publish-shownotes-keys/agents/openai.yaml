@@ -1,0 +1,3 @@
+interface:
+  display_name: "Publish ShowNotes Keys"
+  short_description: "Prepare, publish, and verify a tagged GitHub release"

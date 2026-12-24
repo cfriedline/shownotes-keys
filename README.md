@@ -75,13 +75,34 @@ Run `make test universal` to build and test locally. It runs tests on the host a
 
 For pull requests targeting `main`, GitHub Actions runs `make test` when the PR opens, reopens, or receives new commits.
 
-The full app build runs only after a pull request merges into `main`. The workflow checks out the merged commit, builds a universal app on Apple silicon, and transfers that signed bundle to an Intel runner. The test build is retained for seven days. The workflow does not publish GitHub Releases. Each host runs the tests natively. The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
+Merging a PR into `main` or pushing a version tag runs the full build. GitHub Actions builds the exact commit on Apple silicon and transfers the signed universal app to an Intel runner. The test build is retained for seven days. Each host runs the tests natively. The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
 
 CI does not exercise live ShowNotes presentations, Accessibility permission prompts, or login behavior. Neither runner tests the minimum macOS 13 release.
 
 For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 
 For bug reports, include your macOS and ShowNotes versions, language, and steps to reproduce. Use sample notes and omit private deck content.
+
+## Publishing a release
+
+Pushing a tag such as `v0.0.1` **publishes a GitHub Release** after both Mac jobs pass. PRs, merges, and ordinary branch pushes never publish. Use a new numeric `vMAJOR.MINOR.PATCH` tag matching [VERSION](VERSION) at the tagged commit. The workflow uses GitHub’s built-in token and needs write access to repository contents for the publish job.
+
+To rehearse locally, quit the running helper and run these commands with `uv` installed. They create files in `.build` without creating a tag or contacting GitHub to publish.
+
+```sh
+make test universal smoke
+GITHUB_REF_NAME="v$(cat VERSION)" make package-release
+```
+
+When ready to publish, check out the intended commit, confirm the push destination with `git remote -v`, and check that the tag is unused. To publish that commit, run
+
+```sh
+tag="v$(cat VERSION)"
+git tag -a "$tag" -m "ShowNotes Keys $tag" &&
+git push origin "refs/tags/$tag"
+```
+
+Watch **Actions → macOS build**. The release includes generated notes, the universal DMG, and a ZIP of that DMG for Finder metadata. The app is ad hoc signed and unnotarized. If a run fails, check for a draft or existing release before retrying. For agent-assisted publishing, use [the publishing skill](.agents/skills/publish-shownotes-keys/SKILL.md).
 
 ## License
 

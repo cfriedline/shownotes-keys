@@ -67,3 +67,13 @@ dmg: universal
 		sips -z $$((size * 2)) $$((size * 2)) "$<" --out "$${base}@2x.png" >/dev/null; \
 	done
 	iconutil -c icns .build/AppIcon.iconset -o "$@"
+
+# CI packages the already tested universal app without rebuilding it.
+.PHONY: check-release-tag package-release
+check-release-tag:
+	@test "$$GITHUB_REF_NAME" = "v$(VERSION)" || { echo "Expected tag v$(VERSION) to match VERSION"; exit 1; }
+
+package-release: check-release-tag
+	sh Scripts/package-dmg.sh "$(APP)" "$(DMG)"
+	unzip -tq "$(DMG).zip"
+	unzip -p "$(DMG).zip" "$(notdir $(DMG))" | cmp - "$(DMG)"
