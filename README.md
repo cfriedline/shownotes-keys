@@ -2,33 +2,17 @@
 
 Move through your ShowNotes speaker cards while your browser or slide deck keeps keyboard focus. This independent macOS menu bar app lets you change notes and slides separately.
 
-## Presenting with Google Slides
+## Download and install
 
-One slide might take three cards of speaker notes. With ShowNotes Keys running, you can work through all three while your audience stays on the same slide.
+**[Download the latest ShowNotes Keys release](https://github.com/cfriedline/shownotes-keys/releases/latest)**
 
-Start your Google Slides slideshow. In ShowNotes, select your deck and click **Present**. Leave the speaker card visible over the slides, then click the slideshow underneath so Google Slides has keyboard focus.
+You’ll need macOS 15 Sequoia or later (Apple silicon or Intel) and a separate copy of [ShowNotes 2.0.x](https://shownotes.app/). The installer requires no developer tools.
 
-| Default shortcut | What changes |
-| --- | --- |
-| → or ← alone | Move forward or back in Google Slides. Your notes stay put. |
-| Control + Option + Command + → | Advance one ShowNotes card. The slide stays put. |
-| Control + Option + Command + ← | Go back one ShowNotes card. The slide stays put. |
+1. Under **Assets**, download the file ending in `.dmg`. The `.dmg.zip` contains the same installer with its Finder icon. If you choose the ZIP, double-click it to unpack it.
+2. Open the DMG, drag **ShowNotes Keys** to **Applications**, then eject the disk image.
+3. Launch **ShowNotes Keys** from Applications. Look for **⇆** in the menu bar and follow the [permission instructions](#allow-control-of-shownotes) below.
 
-When you finish the last card for a slide, press **→** on its own to advance the slide. You can keep Google Slides in focus throughout the talk.
-
-## Build and install
-
-You need macOS 15 Sequoia or later on Apple silicon or Intel, [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode, and a separate copy of **ShowNotes 2.0.x** (`com.shownotes.app`). The helper accepts 2.0 and 2.0 patch releases. It skips other versions and unreadable versions and displays a notice in the menu. The helper has no third-party dependencies.
-
-1. If you don’t have the developer tools, run `xcode-select --install` and finish the installer.
-2. Download or clone this repository. In Terminal, change to its root directory and run
-
-   ```sh
-   make install
-   open "$HOME/Applications/ShowNotes Keys.app"
-   ```
-
-3. The first command builds and installs the app in your personal Applications folder. The second launches it. If you already have a copy there, quit it and move it aside before installing. Look for **⇆** in the menu bar. A warning symbol means a shortcut or permission needs attention.
+The app is ad hoc signed and hasn’t been notarized by Apple. If macOS blocks the app, you can [build from source](#build-from-source).
 
 ### Allow control of ShowNotes
 
@@ -48,13 +32,21 @@ Open [**Accessibility**](https://support.apple.com/guide/mac-help/allow-accessib
 
 On either setup, reopen the ⇆ menu to refresh its status and test a shortcut in Present mode. Screen & System Audio Recording is unnecessary.
 
-The build is signed locally with an ad hoc signature. Build on the Mac where you’ll run it. If you rebuild or replace the app, you may need to remove the outdated permission entry for ShowNotes Keys and add the installed copy again.
+If you replace the app and the shortcuts stop working, you may need to remove the old permission entry and add the installed copy again.
 
-### Optional packaging
+## Presenting with Google Slides
 
-Skip this if you used `make install`. To create a drag-and-drop disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build reads the helper’s version from [VERSION](VERSION) for the menu, app metadata, and filenames. For example, version 0.0.1 produces `.build/ShowNotes-Keys-0.0.1.dmg` and a matching `.dmg.zip` that preserves the Finder icon during transfer.
+One slide might take three cards of speaker notes. With ShowNotes Keys running, you can work through all three while your audience stays on the same slide.
 
-Open the DMG, drag the app to Applications, and eject the image. The disk image includes a universal app for Apple silicon and Intel. It is not notarized. Gatekeeper may block downloaded copies. Building from source with `make install` requires no Apple Developer Program membership.
+Start your Google Slides slideshow. In ShowNotes, select your deck and click **Present**. Leave the speaker card visible over the slides, then click the slideshow underneath so Google Slides has keyboard focus.
+
+| Default shortcut | What changes |
+| --- | --- |
+| → or ← alone | Move forward or back in Google Slides. Your notes stay put. |
+| Control + Option + Command + → | Advance one ShowNotes card. The slide stays put. |
+| Control + Option + Command + ← | Go back one ShowNotes card. The slide stays put. |
+
+When you finish the last card for a slide, press **→** on its own to advance the slide. You can keep Google Slides in focus throughout the talk.
 
 ## Change the shortcuts
 
@@ -83,6 +75,24 @@ After replacing the app, check the menu and toggle the setting off and on if nee
 ## Privacy
 
 On macOS 27.3 and later, the helper requests control of ShowNotes specifically. On either shortcut, the helper checks ShowNotes window titles, minimized state, and accessibility elements for a card. If it finds one, it sends an arrow key directly to the ShowNotes process. It doesn’t record keystrokes, save notes, or make network requests. See [the event handler](Sources/main.swift) and [card detection](Sources/CardDetection.swift).
+
+## Build from source
+
+This optional installation method requires [Apple’s Command Line Tools](https://developer.apple.com/xcode/resources/) or Xcode. The helper has no third-party dependencies.
+
+1. If you don’t have the developer tools, run `xcode-select --install` and finish the installer.
+2. Download or clone this repository. If you already have a copy in `~/Applications`, quit it and move it aside. In Terminal, change to the repository root and run
+
+   ```sh
+   make install
+   open "$HOME/Applications/ShowNotes Keys.app"
+   ```
+
+3. Follow the [permission instructions](#allow-control-of-shownotes) for the copy in your personal Applications folder.
+
+### Optional packaging
+
+To create a universal disk image, install [uv](https://docs.astral.sh/uv/) and run `make dmg`. Only packaging uses uv. It fetches the two Python libraries listed in `Scripts/layout.py` to position the icons and set the Finder background. The build reads [VERSION](VERSION) and writes the versioned DMG and ZIP to `.build/`.
 
 ## Contributing
 
