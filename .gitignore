@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+*.app/
+.build/
+.build-cache/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Local prototypes and presentation material
+/CardKeys
+/*.swift
+/Instructions.md
+/Presenter/
+/trackpad-before.txt
