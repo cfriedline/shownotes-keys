@@ -1,144 +1,17 @@
-name: macOS build
+name: Unit tests
 on:
-  workflow_dispatch:
-  push:
-    tags: ['v[0-9]*.[0-9]*.[0-9]*']
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, closed]
+    types: [opened, reopened, synchronize]
+
 permissions:
   contents: read
 
 jobs:
   tests:
-    name: Pull request unit tests (${{ matrix.runner }})
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-26]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: make test
-
-  build:
-    name: Build and test on macOS 26 (arm64)
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged) ||
-      (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted)
-    outputs:
-      artifact_id: ${{ steps.archive.outputs.artifact-id }}
-    runs-on: macos-26
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
-          persist-credentials: false
-      - name: Verify native host
-        run: |
-          test "$(uname -m)" = arm64
-          test "$(sw_vers -productVersion | cut -d. -f1)" = 26
-      - name: Validate release version
-        if: github.event_name == 'push'
-        run: make check-release-tag
-      - run: make universal
-      - name: Archive the signed app with executable permissions
-        run: ditto -c -k --keepParent ".build/ShowNotes Keys.app" "$RUNNER_TEMP/universal.zip"
-      - uses: actions/upload-artifact@v4
-        id: archive
-        with:
-          name: universal-app
-          path: ${{ runner.temp }}/universal.zip
-          if-no-files-found: error
-          retention-days: 7
-      - run: make test smoke
-      - uses: astral-sh/setup-uv@v7
-        if: github.event_name != 'pull_request'
-        with:
-          enable-cache: false
-      - name: Package the tested app
-        if: github.event_name != 'pull_request'
-        run: |
-          tag="$GITHUB_REF_NAME"
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            tag="v$(cat VERSION)"
-          fi
-          GITHUB_REF_NAME="$tag" make package-release
-          dmg="ShowNotes-Keys-${tag#v}.dmg"
-          mkdir "$RUNNER_TEMP/installers"
-          cp ".build/$dmg" ".build/$dmg.zip" "$RUNNER_TEMP/installers/"
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
-        with:
-          name: installers
-          path: ${{ runner.temp }}/installers/
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 7
-
-  compatibility:
-    name: Test macOS ${{ matrix.os }} (${{ matrix.arch }})
-    needs: build
-    if: ${{ !cancelled() && needs.build.outputs.artifact_id != '' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: macos-15, os: 15, arch: arm64 }
-          - { runner: macos-15-intel, os: 15, arch: x86_64 }
-          - { runner: macos-26-intel, os: 26, arch: x86_64 }
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
-          persist-credentials: false
-      - name: Verify native host
-        run: |
-          test "$(uname -m)" = "${{ matrix.arch }}"
-          test "$(sw_vers -productVersion | cut -d. -f1)" = "${{ matrix.os }}"
-      - run: make test
-      - uses: actions/download-artifact@v4
-        with:
-          name: universal-app
-          path: ${{ runner.temp }}
-      - name: Unpack and launch the universal app
-        run: |
-          ditto -x -k "$RUNNER_TEMP/universal.zip" .build
-          make smoke
-
-  publish:
-    name: Publish GitHub Release
-    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-    needs: [build, compatibility]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    concurrency: release-${{ github.ref }}
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: installers
-          path: dist
-      - name: Publish both installers with generated release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          dmg="dist/ShowNotes-Keys-${tag#v}.dmg"
-          test -s "$dmg"
-          test -s "$dmg.zip"
-          test "$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$tag" "$dmg" "$dmg.zip" --verify-tag --generate-notes \
-            --title "ShowNotes Keys $tag" \
-            --notes "For macOS 15 or later on Intel and Apple silicon with ShowNotes 2.0.x. The ZIP contains the same DMG with its Finder icon. The app is ad hoc signed and has not been notarized."

@@ -30,7 +30,7 @@ test:
 	swiftc -target "$(shell uname -m)-apple-macosx$(MIN_OS)" Sources/CardDetection.swift Sources/Shortcuts.swift Sources/LoginItem.swift Sources/ShowNotesVersion.swift Tests/main.swift -o .build/CardDetectionTests
 	.build/CardDetectionTests
 
-# Run the existing bundle so a downloaded CI artifact is never rebuilt here.
+# Check the existing app without rebuilding it.
 .PHONY: smoke
 smoke:
 	test "$$(plutil -extract CFBundleShortVersionString raw "$(CONTENTS)/Info.plist")" = "$(VERSION)"
@@ -58,6 +58,8 @@ universal: build
 
 dmg: universal
 	sh Scripts/package-dmg.sh "$(APP)" "$(DMG)"
+	unzip -tq "$(DMG).zip"
+	unzip -p "$(DMG).zip" "$(notdir $(DMG))" | cmp - "$(DMG)"
 
 .build/AppIcon.icns: Assets/AppIcon.png
 	mkdir -p .build/AppIcon.iconset
@@ -67,13 +69,3 @@ dmg: universal
 		sips -z $$((size * 2)) $$((size * 2)) "$<" --out "$${base}@2x.png" >/dev/null; \
 	done
 	iconutil -c icns .build/AppIcon.iconset -o "$@"
-
-# CI packages the already tested universal app without rebuilding it.
-.PHONY: check-release-tag package-release
-check-release-tag:
-	@test "$$GITHUB_REF_NAME" = "v$(VERSION)" || { echo "Expected tag v$(VERSION) to match VERSION"; exit 1; }
-
-package-release: check-release-tag
-	sh Scripts/package-dmg.sh "$(APP)" "$(DMG)"
-	unzip -tq "$(DMG).zip"
-	unzip -p "$(DMG).zip" "$(notdir $(DMG))" | cmp - "$(DMG)"

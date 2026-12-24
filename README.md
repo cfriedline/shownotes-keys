@@ -90,40 +90,22 @@ Open the repository folder in VS Code with the Swift extension. `Package.swift` 
 
 Run `make test universal` to build and test locally. It runs tests on the host and checks both architectures and their minimum OS versions in the universal app. A local `make install` builds only for the host. The tests use simulated accessibility elements and shortcut registrations and require no permissions. The build also checks the app’s property list and signature.
 
-For pull requests targeting `main`, GitHub Actions runs `make test` on macOS 15 and 26 (Apple silicon) when the PR opens, reopens, or receives new commits.
+GitHub Actions runs only `make test` on a single macOS 15 runner when a pull request targeting `main` opens, reopens, or receives new commits. Builds and releases are manual.
 
-Merging a PR into `main` or pushing a version tag builds the universal app once on macOS 26 (Apple silicon). CI runs unit tests and launches that same app on both Intel and Apple silicon running macOS 15 and 26. All four combinations must pass before a tag can publish a release. GitHub retains the test build for seven days.
-
-The startup check verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. To run it locally, quit any running copy and run `make smoke` after building. This check needs a desktop session and available shortcuts.
-
-The build checks that both architectures target macOS 15. Live presentations, permission prompts, and login behavior still need manual testing.
+For a local startup check, quit any running copy and run `make smoke` after building. It verifies the signature, launches the app, checks that both shortcuts registered, and quits automatically. This requires a desktop session and available shortcuts. Building both architectures on one Mac only tests startup on that Mac.
 
 For a manual check, present a deck with at least two cards. Focus a text editor and try both shortcuts. Confirm that the card changes and focus stays in the editor. Plain arrows should move the cursor. Hide ShowNotes and verify the shortcuts leave the card unchanged. Swap the shortcuts, relaunch to check persistence, and restore the defaults.
 
 For bug reports, include your macOS and ShowNotes versions, language, and steps to reproduce. Use sample notes and omit private deck content.
 
-## Publishing a release
+## Publishing a release manually
 
-Pushing a tag such as `v0.0.1` **publishes a GitHub Release** after both Mac jobs pass. PRs, merges, and ordinary branch pushes never publish. Use a new numeric `vMAJOR.MINOR.PATCH` tag matching [VERSION](VERSION) at the tagged commit. The workflow uses GitHub’s built-in token and needs write access to repository contents for the publish job.
+1. Start from a clean checkout of the commit you want to release. Confirm that [VERSION](VERSION) contains the intended version and that the commit is on GitHub.
+2. With `uv` installed, run `make test dmg`. This builds the universal app and checks the DMG and its ZIP. Quit any running copy and run `make smoke`.
+3. In GitHub Releases, draft a new release. Create a tag matching the version (for example, `v0.0.1`) at the tested commit. Attach the matching `.dmg` and `.dmg.zip` from `.build/`.
+4. Review the notes and files, then publish the release. Mention that the app is ad hoc signed and unnotarized.
 
-To verify the build on GitHub before tagging, choose **Actions → macOS build → Run workflow** on `main`. This runs the full compatibility checks and packages the installers as workflow artifacts. Manual runs never publish a release.
-
-To rehearse locally, quit the running helper and run these commands with `uv` installed. They create files in `.build` without creating a tag or contacting GitHub to publish.
-
-```sh
-make test universal smoke
-GITHUB_REF_NAME="v$(cat VERSION)" make package-release
-```
-
-When ready to publish, check out the intended commit, confirm the push destination with `git remote -v`, and check that the tag is unused. To publish that commit, run
-
-```sh
-tag="v$(cat VERSION)"
-git tag -a "$tag" -m "ShowNotes Keys $tag" &&
-git push origin "refs/tags/$tag"
-```
-
-Watch **Actions → macOS build**. The release includes generated notes, the universal DMG, and a ZIP of that DMG for Finder metadata. The app is ad hoc signed and unnotarized. If a run fails, check for a draft or existing release before retrying. For agent-assisted publishing, use [the publishing skill](.agents/skills/publish-shownotes-keys/SKILL.md).
+The [publishing skill](.agents/skills/publish-shownotes-keys/SKILL.md) also covers manual releases with the GitHub CLI.
 
 ## License
 
