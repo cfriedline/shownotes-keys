@@ -106,6 +106,8 @@ For bug reports, include your macOS and ShowNotes versions, language, and steps 
 
 Pushing a tag such as `v0.0.1` **publishes a GitHub Release** after both Mac jobs pass. PRs, merges, and ordinary branch pushes never publish. Use a new numeric `vMAJOR.MINOR.PATCH` tag matching [VERSION](VERSION) at the tagged commit. The workflow uses GitHub’s built-in token and needs write access to repository contents for the publish job.
 
+To verify the build on GitHub before tagging, choose **Actions → macOS build → Run workflow** on `main`. This runs the full compatibility checks and packages the installers as workflow artifacts. Manual runs never publish a release.
+
 To rehearse locally, quit the running helper and run these commands with `uv` installed. They create files in `.build` without creating a tag or contacting GitHub to publish.
 
 ```sh

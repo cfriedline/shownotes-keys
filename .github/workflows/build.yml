@@ -1,5 +1,6 @@
 name: macOS build
 on:
+  workflow_dispatch:
   push:
     tags: ['v[0-9]*.[0-9]*.[0-9]*']
   pull_request:
@@ -27,6 +28,7 @@ jobs:
   build:
     name: Build and test on macOS 26 (arm64)
     if: >-
+      github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged) ||
       (github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted)
     outputs:
@@ -57,18 +59,22 @@ jobs:
           retention-days: 7
       - run: make test smoke
       - uses: astral-sh/setup-uv@v7
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         with:
           enable-cache: false
       - name: Package the tested app
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         run: |
-          make package-release
-          dmg="ShowNotes-Keys-${GITHUB_REF_NAME#v}.dmg"
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag="v$(cat VERSION)"
+          fi
+          GITHUB_REF_NAME="$tag" make package-release
+          dmg="ShowNotes-Keys-${tag#v}.dmg"
           mkdir "$RUNNER_TEMP/installers"
           cp ".build/$dmg" ".build/$dmg.zip" "$RUNNER_TEMP/installers/"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         with:
           name: installers
           path: ${{ runner.temp }}/installers/
