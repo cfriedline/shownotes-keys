@@ -31,13 +31,7 @@ install: build
 	codesign --verify --strict "$(INSTALL_DIR)/ShowNotes Keys.app"
 
 dmg: build
-	@stage=$$(mktemp -d .build/dmg.XXXXXX) || exit 1; \
-	trap 'rm -rf "$$stage"' EXIT; \
-	ditto "$(APP)" "$$stage/ShowNotes Keys.app" && \
-	ln -s /Applications "$$stage/Applications" && \
-	cp LICENSE "$$stage/LICENSE.txt" && \
-	hdiutil create -ov -volname "ShowNotes Keys" -srcfolder "$$stage" -format UDZO "$(DMG)" && \
-	hdiutil verify "$(DMG)"
+	sh Scripts/package-dmg.sh "$(APP)" "$(DMG)"
 
 .build/AppIcon.icns: Assets/AppIcon.png
 	mkdir -p .build/AppIcon.iconset
